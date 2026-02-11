@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSIDE by Cass — Makeup Artistry Montreal</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ═══ LANDING PAGE ANIMATION ═══ -->
+    <div class="landing-overlay">
+        <div class="landing-particles" id="landingParticles"></div>
+        <div class="landing-logo">INSIDE</div>
+        <div class="landing-tagline">Montreal Makeup Artistry</div>
+    </div>
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header">
+        <div class="nav-wrap">
+            <a href="#home" class="logo">INSIDE</a>
+            <nav>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#portfolio">Portfolio</a></li>
+                    <li><a href="#journal">Journal</a></li>
+                    <li><a href="#visit">Visit</a></li>
+                    <!-- Mobile Book Now Button -->
+                    <li class="mobile-book-btn-container">
+                        <a href="#booking" class="mobile-book-btn">Book Now</a>
+                    </li>
+                </ul>
+            </nav>
+            <a href="#booking" class="nav-book-btn">Book Now</a>
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══ HERO ASYMMETRIC ═══ -->
+    <section class="hero-asymmetric" id="home">
+        <div class="hero-text-side">
+            <h1>Modern Artistry, Timeless Elegance</h1>
+            <p>Montreal makeup artist specializing in soft glam and bridal beauty. Creating looks that enhance, not mask, your natural radiance.</p>
+            <div class="hero-btn-group">
+                <a href="#booking" class="btn-dark">Book Now</a>
+                <a href="#portfolio" class="btn-outline-dark">View Work</a>
+            </div>
+        </div>
+        <div class="hero-visual-side">
+            <div class="hero-accent-box"></div>
+            <div class="hero-img-main"></div>
+        </div>
+    </section>
+
+    <!-- ═══ ABOUT DIAGONAL ═══ -->
+    <section class="about-diagonal" id="about">
+        <div class="about-grid">
+            <div class="about-img-wrap">
+                <div class="about-main-img"></div>
+            </div>
+            <div class="about-text-wrap">
+                <h2>Meet Cassandra</h2>
+                <p>I believe makeup should enhance, not transform. My approach is rooted in celebrating your natural beauty—bringing forward what's already there with intention and artistry.</p>
+                <p>Each session is a collaboration. We work together to create a look that feels authentically you, whether it's for your wedding day, a milestone event, or simply because you deserve to feel extraordinary.</p>
+                <p>Based in Montreal, serving clients who value craft and timeless aesthetic.</p>
+                <div class="about-signature">— Cassandra</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SERVICES HOVER CARDS ═══ -->
+    <section class="services-offset" id="services">
+        <div class="services-title-section">
+            <h2>Services</h2>
+            <p>Curated experiences for your most meaningful moments</p>
+        </div>
+        <div class="services-offset-grid">
+            <div class="service-box">
+                <p class="service-number">01 — Soft Glam</p>
+                <h3>Soft Glam</h3>
+                <div class="service-box-content">
+                    <div class="service-pricing">
+                        <span class="service-time">
+                            <i class="far fa-clock"></i>
+                            60 Minutes
+                        </span>
+                        <span class="service-cost">$85</span>
+                    </div>
+                    <p>Natural enhancement with subtle definition and luminous skin. Perfect for any occasion requiring polished elegance.</p>
+                    <button class="service-book-btn" data-service="0">Book This Service</button>
+                </div>
+            </div>
+            
+            <div class="service-box">
+                <p class="service-number">02 — Full Glam</p>
+                <h3>Full Glam</h3>
+                <div class="service-box-content">
+                    <div class="service-pricing">
+                        <span class="service-time">
+                            <i class="far fa-clock"></i>
+                            90 Minutes
+                        </span>
+                        <span class="service-cost">$120</span>
+                    </div>
+                    <p>Bold, dramatic makeup for special occasions. Long-lasting formulas designed for celebration and photography.</p>
+                    <button class="service-book-btn" data-service="1">Book This Service</button>
+                </div>
+            </div>
+            
+            <div class="service-box">
+                <p class="service-number">03 — Bridal</p>
+                <h3>Bridal</h3>
+                <div class="service-box-content">
+                    <div class="service-pricing">
+                        <span class="service-time">
+                            <i class="far fa-clock"></i>
+                            120 Minutes
+                        </span>
+                        <span class="service-cost">$200</span>
+                    </div>
+                    <p>Complete wedding service including consultation, trial, day-of application, and touch-up kit for flawless results.</p>
+                    <button class="service-book-btn" data-service="2">Book This Service</button>
+                </div>
+            </div>
+            
+            <div class="service-box">
+                <p class="service-number">04 — Lesson</p>
+                <h3>Makeup Lesson</h3>
+                <div class="service-box-content">
+                    <div class="service-pricing">
+                        <span class="service-time">
+                            <i class="far fa-clock"></i>
+                            90 Minutes
+                        </span>
+                        <span class="service-cost">$150</span>
+                    </div>
+                    <p>Personalized instruction tailored to your features. Learn techniques and receive product guidance for daily application.</p>
+                    <button class="service-book-btn" data-service="3">Book This Service</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PORTFOLIO 3D GALLERY ═══ -->
+    <section class="portfolio-3d" id="portfolio">
+        <div class="portfolio-header">
+            <h2>Portfolio</h2>
+            <p>Interactive before & after transformations</p>
+            <div class="portfolio-controls">
+                <button class="control-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">6</span></span>
+                <button class="control-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        
+        <!-- Three.js Canvas -->
+        <div class="portfolio-canvas-wrapper">
+            <canvas id="portfolioCanvas"></canvas>
+            <div class="portfolio-instruction">
+                <p><i class="fas fa-mouse"></i> Drag to reveal before/after • Click to flip card</p>
+            </div>
+        </div>
+        
+        <!-- Card Info Overlay -->
+        <div class="portfolio-info" id="portfolioInfo">
+            <h3 id="lookTitle">Soft Glam Transformation</h3>
+            <p id="lookDesc">Natural enhancement with luminous skin and subtle definition</p>
+            <div class="look-tags" id="lookTags">
+                <span class="tag">Soft Glam</span>
+                <span class="tag">Event Makeup</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ JOURNAL SECTION ═══ -->
+    <section class="journal-section" id="journal">
+        <div class="journal-header">
+            <h2>Journal</h2>
+            <p>Beauty insights, product favorites, and soft glam secrets</p>
+        </div>
+        
+        <!-- Category Filters -->
+        <div class="journal-filters">
+            <button class="filter-btn active" data-category="all">All Articles</button>
+            <button class="filter-btn" data-category="soft-glam">Soft Glam Education</button>
+            <button class="filter-btn" data-category="products">Product Reviews</button>
+            <button class="filter-btn" data-category="inspiration">Beauty Inspiration</button>
+            <button class="filter-btn" data-category="tips">Client Tips</button>
+        </div>
+        
+        <!-- Journal Grid -->
+        <div class="journal-grid" id="journalGrid">
+            
+            <!-- Article 1: Soft Glam Tutorial -->
+            <article class="journal-card" data-category="soft-glam" data-article="1">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #C9B8A8 0%, #8B5A6B 100%);">
+                    <span class="journal-category-tag">Soft Glam Education</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>8 min read</span>
+                        <span>Jan 15, 2026</span>
+                    </div>
+                    <h3>How to Achieve the Perfect Soft Glam Makeup Look</h3>
+                    <p class="journal-excerpt">Master the art of soft glam with this complete guide to creating a naturally elevated look that's perfect for any occasion.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+            <!-- Article 2: Product Reviews -->
+            <article class="journal-card" data-category="products" data-article="2">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #401216 0%, #8B5A6B 100%);">
+                    <span class="journal-category-tag">Product Reviews</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>6 min read</span>
+                        <span>Jan 12, 2026</span>
+                    </div>
+                    <h3>My Professional Makeup Kit Favorites as a Montreal Makeup Artist</h3>
+                    <p class="journal-excerpt">The exact products I use on every client to create flawless, camera-ready makeup that lasts all day.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+            <!-- Article 3: Soft Glam vs Full Glam -->
+            <article class="journal-card" data-category="soft-glam" data-article="3">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #8B5A6B 0%, #C9B8A8 100%);">
+                    <span class="journal-category-tag">Soft Glam Education</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>5 min read</span>
+                        <span>Jan 10, 2026</span>
+                    </div>
+                    <h3>Soft Glam vs Full Glam: Which One Is For You?</h3>
+                    <p class="journal-excerpt">Understanding the difference between soft glam and full glam makeup, and how to choose the right style for your event.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+            <!-- Article 4: Client Prep -->
+            <article class="journal-card" data-category="tips" data-article="4">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #F7F2ED 0%, #C9B8A8 100%);">
+                    <span class="journal-category-tag">Client Tips</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>4 min read</span>
+                        <span>Jan 8, 2026</span>
+                    </div>
+                    <h3>Skin Prep Before a Makeup Appointment (Most Clients Skip This)</h3>
+                    <p class="journal-excerpt">The simple skincare routine that ensures your makeup goes on flawlessly and lasts through your entire event.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+            <!-- Article 5: Bridal Makeup -->
+            <article class="journal-card" data-category="soft-glam" data-article="5">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #C9B8A8 0%, #401216 100%);">
+                    <span class="journal-category-tag">Soft Glam Education</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>10 min read</span>
+                        <span>Jan 5, 2026</span>
+                    </div>
+                    <h3>The Exact Products I Use for Long-Lasting Bridal Makeup</h3>
+                    <p class="journal-excerpt">From foundation to setting spray, these are the wedding day heroes that keep brides looking flawless for 12+ hours.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+            <!-- Article 6: Photography -->
+            <article class="journal-card" data-category="inspiration" data-article="6">
+                <div class="journal-card-image" style="background: linear-gradient(135deg, #8B5A6B 0%, #401216 100%);">
+                    <span class="journal-category-tag">Beauty Inspiration</span>
+                </div>
+                <div class="journal-card-content">
+                    <div class="journal-meta">
+                        <span>7 min read</span>
+                        <span>Jan 3, 2026</span>
+                    </div>
+                    <h3>Makeup That Looks Good in Flash Photography</h3>
+                    <p class="journal-excerpt">Why professional makeup translates better on camera and the techniques that ensure you photograph beautifully.</p>
+                    <span class="read-more">Read Article →</span>
+                </div>
+            </article>
+            
+        </div>
+    </section>
+
+    <!-- Article Modal -->
+    <div class="article-modal" id="articleModal">
+        <div class="article-modal-content" id="articleContent">
+            <button class="article-close" onclick="closeArticle()">×</button>
+            <!-- Content will be dynamically inserted -->
+        </div>
+    </div>
+
+    <!-- ═══ BOOKING ═══ -->
+    <section class="booking-full" id="booking">
+        <div class="booking-content">
+            <h2>BOOK NOW</h2>
+            <p>Ready to look and feel your best?</p>
+            
+            <!-- Progress Bar with Numbers -->
+            <div class="progress-bar">
+                <div class="progress-line"><div class="progress-line-fill" id="progressFill"></div></div>
+                <div class="progress-step active" id="ps-1">1</div>
+                <div class="progress-step" id="ps-2">2</div>
+                <div class="progress-step" id="ps-3">3</div>
+                <div class="progress-step" id="ps-4">4</div>
+            </div>
+            
+            <!-- Step 1: Service Selection -->
+            <div class="step-panel active" id="step-1">
+                <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Choose the service you'd like</p>
+                <div class="svc-picker" id="svcPicker">
+                    <div class="svc-pick-card" data-service="0">
+                        <div class="sp-name">Soft Glam</div>
+                        <div class="sp-dur">60 min</div>
+                        <div class="sp-price">$85</div>
+                    </div>
+                    <div class="svc-pick-card" data-service="1">
+                        <div class="sp-name">Full Glam</div>
+                        <div class="sp-dur">90 min</div>
+                        <div class="sp-price">$120</div>
+                    </div>
+                    <div class="svc-pick-card" data-service="2">
+                        <div class="sp-name">Bridal</div>
+                        <div class="sp-dur">120 min</div>
+                        <div class="sp-price">$200</div>
+                    </div>
+                    <div class="svc-pick-card" data-service="3">
+                        <div class="sp-name">Makeup Lesson</div>
+                        <div class="sp-dur">90 min</div>
+                        <div class="sp-price">$150</div>
+                    </div>
+                </div>
+                <div class="bf-nav">
+                    <button class="bf-btn primary" id="btn-next1" onclick="goStep(2)">Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Date & Time -->
+            <div class="step-panel" id="step-2">
+                <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Pick a date and time</p>
+                <div class="cal-card">
+                    <div class="cal-header">
+                        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+                        <div class="cal-month" id="calMonth">February 2026</div>
+                        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+                    </div>
+                    <div class="cal-grid" id="calGrid">
+                        <!-- Calendar will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="slots-label">Available Time Slots</div>
+                <div class="slots-grid" id="slotsGrid">
+                    <!-- Time slots will be populated by JavaScript -->
+                </div>
+                <div class="bf-nav">
+                    <button class="bf-btn" onclick="goStep(1)">← Back</button>
+                    <button class="bf-btn primary" id="btn-next2" onclick="goStep(3)">Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Your Details -->
+            <div class="step-panel" id="step-3">
+                <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Your details</p>
+                <div class="bf-row">
+                    <div class="bf-group"><label>First Name</label><input type="text" id="ws-fname" placeholder="First name"></div>
+                    <div class="bf-group"><label>Last Name</label><input type="text" id="ws-lname" placeholder="Last name"></div>
+                </div>
+                <div class="bf-row">
+                    <div class="bf-group"><label>Email</label><input type="email" id="ws-email" placeholder="your@email.com"></div>
+                    <div class="bf-group"><label>Phone</label><input type="tel" id="ws-phone" placeholder="514-123-4567"></div>
+                </div>
+                <div class="bf-group"><label>Notes (Optional)</label><input type="text" id="ws-notes" placeholder="Any special requests or preferences"></div>
+                <div class="bf-nav">
+                    <button class="bf-btn" onclick="goStep(2)">← Back</button>
+                    <button class="bf-btn primary" onclick="goStep(4)">Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Summary & Payment -->
+            <div class="step-panel" id="step-4">
+                <div class="summary-box" id="summaryBox">
+                    <!-- Summary will be populated by JavaScript -->
+                </div>
+                
+                <!-- Payment Options -->
+                <div style="margin: 2rem 0;">
+                    <p style="font-size:0.72rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1rem; text-align:left;">PAYMENT OPTIONS</p>
+                    <div style="display:grid; gap:0.8rem; margin-bottom:1.5rem;">
+                        <label style="display:flex; align-items:center; padding:1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:6px; cursor:pointer; transition:all 0.25s;">
+                            <input type="radio" name="payment" value="deposit" checked style="margin-right:1rem; width:18px; height:18px;">
+                            <div style="flex:1;">
+                                <div style="font-size:0.9rem; color:var(--ivory); margin-bottom:0.2rem;">50% Deposit ($<span id="depositAmount">40</span>)</div>
+                                <div style="font-size:0.7rem; color:var(--sand);">Pay remaining balance day-of</div>
+                            </div>
+                        </label>
+                        <label style="display:flex; align-items:center; padding:1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:6px; cursor:pointer; transition:all 0.25s;">
+                            <input type="radio" name="payment" value="full" style="margin-right:1rem; width:18px; height:18px;">
+                            <div style="flex:1;">
+                                <div style="font-size:0.9rem; color:var(--ivory); margin-bottom:0.2rem;">Pay in Full ($<span id="fullAmount">85</span>)</div>
+                                <div style="font-size:0.7rem; color:var(--sand);">Complete payment now</div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- Stripe Card Element -->
+                    <div id="card-element" style="padding:1rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:6px; margin-bottom:1rem;"></div>
+                    <div id="card-errors" style="color:#e08080; font-size:0.8rem; margin-top:0.5rem;"></div>
+                </div>
+                
+                <div class="bf-nav">
+                    <button class="bf-btn" onclick="goStep(3)">← Back</button>
+                    <button class="bf-btn primary" id="btn-confirm" onclick="submitBooking()">Pay & Confirm</button>
+                </div>
+            </div>
+            
+            <!-- Confirmation -->
+            <div class="booking-confirmation" id="bookingConfirmation" style="display:none;">
+                <div class="conf-check">✓</div>
+                <h3>THANK YOU</h3>
+                <p>Your appointment has been confirmed!</p>
+                <p style="color:var(--sand); margin-top:0.8rem;">You'll receive a confirmation email shortly.</p>
+                <button class="new-btn" onclick="resetBooking()">Book Another</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ VISIT/CONTACT SECTION ═══ -->
+    <section class="visit-section" id="visit">
+        <div class="visit-container">
+            <div class="visit-info">
+                <h2>Visit Us</h2>
+                <p>Located in the heart of Montreal, our studio provides a serene and professional environment where we can create beautiful makeup looks together.</p>
+                
+                <!-- Google Map iFrame -->
+                <div class="map-container">
+                    <iframe 
+                        id="googleMap"
+                        src="https://maps.google.com/maps?q=105+rue+Chabanel+Ouest+Montreal+QC+Canada&hl=en&z=15&output=embed"
+                        width="100%"
+                        height="100%"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h4>Studio Location</h4>
+                            <p>105 rue Chabanel Ouest<br>Montreal, QC H2N 1E2</p>
+                            <a href="https://maps.google.com/maps?q=105+rue+Chabanel+Ouest+Montreal+QC+Canada" target="_blank" id="directionsLink">Get directions →</a>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h4>Contact Phone</h4>
+                            <p><a href="tel:+15145550123">(514) 555-0123</a></p>
+                            <p>Available for consultations Monday-Friday</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h4>Email Address</h4>
+                            <p><a href="mailto:hello@insidebycass.com">hello@insidebycass.com</a></p>
+                            <p>Response within 24 hours</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-hours">
+                    <h4>Studio Hours</h4>
+                    <p><span>Monday - Friday</span><span>9:00 AM - 6:00 PM</span></p>
+                    <p><span>Saturday</span><span>10:00 AM - 4:00 PM</span></p>
+                    <p><span>Sunday</span><span>By appointment only</span></p>
+                </div>
+            </div>
+            
+            <div class="contact-form">
+                <h3>Send a Message</h3>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="contactName">Full Name *</label>
+                        <input type="text" id="contactName" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactEmail">Email Address *</label>
+                        <input type="email" id="contactEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactPhone">Phone Number</label>
+                        <input type="tel" id="contactPhone" name="phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactSubject">Subject</label>
+                        <input type="text" id="contactSubject" name="subject">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactMessage">Message *</label>
+                        <textarea id="contactMessage" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="footer">
+        <div class="footer-layout">
+            <div class="footer-main">
+                <h3>INSIDE</h3>
+                <p>Montreal makeup artistry celebrating natural beauty through refined, modern technique. Specializing in soft glam, bridal, and special event makeup.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-pinterest-p"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#services"><i class="fas fa-chevron-right"></i> Soft Glam</a></li>
+                    <li><a href="#services"><i class="fas fa-chevron-right"></i> Full Glam</a></li>
+                    <li><a href="#services"><i class="fas fa-chevron-right"></i> Bridal</a></li>
+                    <li><a href="#services"><i class="fas fa-chevron-right"></i> Makeup Lessons</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="#about"><i class="fas fa-chevron-right"></i> About</a></li>
+                    <li><a href="#portfolio"><i class="fas fa-chevron-right"></i> Portfolio</a></li>
+                    <li><a href="#journal"><i class="fas fa-chevron-right"></i> Journal</a></li>
+                    <li><a href="#visit"><i class="fas fa-chevron-right"></i> Visit</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <ul>
+                    <li class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>105 rue Chabanel Ouest<br>Montreal, QC H2N 1E2</span>
+                    </li>
+                    <li class="contact-info">
+                        <i class="fas fa-phone"></i>
+                        <span><a href="tel:+15145550123">(514) 555-0123</a></span>
+                    </li>
+                    <li class="contact-info">
+                        <i class="fas fa-envelope"></i>
+                        <span><a href="mailto:hello@insidebycass.com">hello@insidebycass.com</a></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-base">
+            <p>&copy; 2026 INSIDE by Cassandra. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#booking">Book Now</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>

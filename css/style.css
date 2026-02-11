@@ -1,0 +1,437 @@
+/* css/style.css */
+
+/* ===== CSS VARIABLES & BASE STYLES ===== */
+:root {
+    --wine: #401216;
+    --rose: #8B5A6B;
+    --sand: #C9B8A8;
+    --ivory: #F7F2ED;
+    --charcoal: #2A2522;
+}
+
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+
+body { 
+    font-family: 'Montserrat', sans-serif;
+    color: var(--charcoal);
+    background: var(--ivory);
+    overflow-x: hidden;
+}
+
+h1, h2, h3 {
+    font-family: 'Cormorant', serif;
+}
+
+/* ===== LANDING PAGE ANIMATION ===== */
+.landing-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--wine) 0%, var(--rose) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeOut 1s ease 4s forwards;
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; pointer-events: none; }
+}
+
+.landing-logo {
+    font-family: 'Cormorant', serif;
+    font-size: 7rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--ivory);
+    opacity: 0;
+    animation: fadeIn 0.8s ease 0.5s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+.landing-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--sand);
+    border-radius: 50%;
+    opacity: 0;
+    animation: explode 2s ease-out forwards;
+}
+
+@keyframes explode {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0);
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1);
+    }
+}
+
+.landing-tagline {
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    color: var(--sand);
+    text-transform: uppercase;
+    opacity: 0;
+    margin-top: 2rem;
+    animation: fadeIn 0.8s ease 1.2s forwards;
+}
+
+/* ===== HEADER ===== */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 1.5rem 5%;
+    background: rgba(247,242,237,0.98);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    border-bottom: 1px solid rgba(64,18,22,0.1);
+}
+
+.nav-wrap {
+    max-width: 1800px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Cormorant', serif;
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    color: var(--wine);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+}
+
+.nav-links a {
+    color: var(--charcoal);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+}
+
+.nav-links a:hover {
+    color: var(--wine);
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--wine);
+    transition: width 0.3s;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* Book Now Button in Header */
+.nav-book-btn {
+    padding: 0.75rem 2rem;
+    background: var(--wine);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.nav-book-btn:hover {
+    background: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* Hamburger Menu */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 1001;
+    background: none;
+    border: none;
+}
+
+.hamburger span {
+    width: 25px;
+    height: 2px;
+    background: var(--wine);
+    transition: 0.3s;
+}
+
+.hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* Mobile Book Button Container - Hide on Desktop */
+.mobile-book-btn-container {
+    display: none;
+}
+
+/* ===== HERO SECTION ===== */
+.hero-asymmetric {
+    min-height: 100vh;
+    padding: 10rem 5% 5rem;
+    display: grid;
+    grid-template-columns: 55% 45%;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+}
+
+.hero-text-side {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-text-side h1 {
+    font-size: 7rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    margin-bottom: 3rem;
+    color: var(--wine);
+    animation: slideUp 0.8s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-text-side p {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--rose);
+    margin-bottom: 3rem;
+    max-width: 500px;
+    animation: slideUp 0.8s 0.2s ease-out both;
+}
+
+.hero-btn-group {
+    display: flex;
+    gap: 1.5rem;
+    animation: slideUp 0.8s 0.4s ease-out both;
+}
+
+.btn-dark {
+    padding: 1.3rem 3rem;
+    background: var(--wine);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+
+.btn-dark:hover {
+    background: var(--charcoal);
+    transform: translateY(-3px);
+}
+
+.btn-outline-dark {
+    padding: 1.3rem 3rem;
+    background: transparent;
+    color: var(--wine);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: 2px solid var(--wine);
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+
+.btn-outline-dark:hover {
+    background: var(--wine);
+    color: var(--ivory);
+}
+
+.hero-visual-side {
+    position: relative;
+    animation: slideLeft 1s 0.3s ease-out both;
+}
+
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hero-img-main {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--wine) 100%);
+    transform: rotate(-3deg);
+    position: relative;
+    border-radius: 2px;
+}
+
+.hero-img-main::before {
+    content: 'YOUR IMAGE';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sand);
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+}
+
+.hero-accent-box {
+    position: absolute;
+    bottom: -2rem;
+    left: -3rem;
+    width: 200px;
+    height: 200px;
+    background: var(--sand);
+    z-index: -1;
+    border-radius: 2px;
+}
+
+/* ===== ABOUT SECTION ===== */
+.about-diagonal {
+    padding: 12rem 5%;
+    background: var(--wine);
+    color: var(--ivory);
+    clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%);
+    margin-top: -8rem;
+}
+
+.about-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    gap: 6rem;
+    align-items: center;
+}
+
+.about-img-wrap {
+    position: relative;
+}
+
+.about-main-img {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: var(--sand);
+    border-radius: 2px;
+}
+
+.about-main-img::before {
+    content: 'CASSANDRA';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--wine);
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+}
+
+.about-text-wrap h2 {
+    font-size: 5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+}
+
+.about-text-wrap p {
+    font-size: 1.1rem;
+    line-height: 2;
+    color: var(--sand);
+    margin-bottom: 2rem;
+}
+
+.about-signature {
+    font-family: 'Cormorant', serif;
+    font-size: 3rem;
+    font-style: italic;
+    color: var(--rose);
+    margin-top: 3rem;
+}
+
+/* Continue with the rest of your CSS... */
+/* You'll need to copy all the remaining CSS sections here */
+
+/* ===== RESPONSIVE STYLES ===== */
+@media (max-width: 1024px) {
+    /* Add all your responsive styles here */
+}
+
+@media (max-width: 768px) {
+    /* Add responsive styles here */
+}
+
+@media (max-width: 640px) {
+    /* Add responsive styles here */
+}

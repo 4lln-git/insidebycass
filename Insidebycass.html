@@ -1,0 +1,3546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSIDE by Cass — Makeup Artistry Montreal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Add Google Maps API -->
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap" async defer></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+    --wine: #401216;
+    --rose: #8B5A6B;
+    --sand: #C9B8A8;
+    --ivory: #F7F2ED;
+    --charcoal: #2A2522;
+}
+
+body { 
+    font-family: 'Montserrat', sans-serif;
+    color: var(--charcoal);
+    background: var(--ivory);
+    overflow-x: hidden;
+}
+
+h1, h2, h3 {
+    font-family: 'Cormorant', serif;
+}
+
+/* ═══ LANDING PAGE ANIMATION ═══ */
+.landing-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--wine) 0%, var(--rose) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeOut 1s ease 4s forwards;
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; pointer-events: none; }
+}
+
+.landing-logo {
+    font-family: 'Cormorant', serif;
+    font-size: 7rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--ivory);
+    opacity: 0;
+    animation: fadeIn 0.8s ease 0.5s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+.landing-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--sand);
+    border-radius: 50%;
+    opacity: 0;
+    animation: explode 2s ease-out forwards;
+}
+
+@keyframes explode {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0);
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1);
+    }
+}
+
+.landing-tagline {
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    color: var(--sand);
+    text-transform: uppercase;
+    opacity: 0;
+    margin-top: 2rem;
+    animation: fadeIn 0.8s ease 1.2s forwards;
+}
+
+/* ═══ HEADER ═══ */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 1.5rem 5%;
+    background: rgba(247,242,237,0.98);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    border-bottom: 1px solid rgba(64,18,22,0.1);
+}
+.nav-wrap {
+    max-width: 1800px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-family: 'Cormorant', serif;
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    color: var(--wine);
+    font-weight: 700;
+    text-decoration: none;
+}
+.nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+}
+.nav-links a {
+    color: var(--charcoal);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+}
+.nav-links a:hover {
+    color: var(--wine);
+}
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--wine);
+    transition: width 0.3s;
+}
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* Book Now Button in Header */
+.nav-book-btn {
+    padding: 0.75rem 2rem;
+    background: var(--wine);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.nav-book-btn:hover {
+    background: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* Hamburger Menu */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 1001;
+    background: none;
+    border: none;
+}
+.hamburger span {
+    width: 25px;
+    height: 2px;
+    background: var(--wine);
+    transition: 0.3s;
+}
+.hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+.hamburger.active span:nth-child(2) {
+    opacity: 0;
+}
+.hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* ═══ HERO ASYMMETRIC ═══ */
+.hero-asymmetric {
+    min-height: 100vh;
+    padding: 10rem 5% 5rem;
+    display: grid;
+    grid-template-columns: 55% 45%;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+}
+.hero-text-side {
+    position: relative;
+    z-index: 2;
+}
+.hero-text-side h1 {
+    font-size: 7rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    margin-bottom: 3rem;
+    color: var(--wine);
+    animation: slideUp 0.8s ease-out;
+}
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.hero-text-side p {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--rose);
+    margin-bottom: 3rem;
+    max-width: 500px;
+    animation: slideUp 0.8s 0.2s ease-out both;
+}
+.hero-btn-group {
+    display: flex;
+    gap: 1.5rem;
+    animation: slideUp 0.8s 0.4s ease-out both;
+}
+.btn-dark {
+    padding: 1.3rem 3rem;
+    background: var(--wine);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+.btn-dark:hover {
+    background: var(--charcoal);
+    transform: translateY(-3px);
+}
+.btn-outline-dark {
+    padding: 1.3rem 3rem;
+    background: transparent;
+    color: var(--wine);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: 2px solid var(--wine);
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+.btn-outline-dark:hover {
+    background: var(--wine);
+    color: var(--ivory);
+}
+.hero-visual-side {
+    position: relative;
+    animation: slideLeft 1s 0.3s ease-out both;
+}
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+.hero-img-main {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--wine) 100%);
+    transform: rotate(-3deg);
+    position: relative;
+    border-radius: 2px;
+}
+.hero-img-main::before {
+    content: 'YOUR IMAGE';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sand);
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+}
+.hero-accent-box {
+    position: absolute;
+    bottom: -2rem;
+    left: -3rem;
+    width: 200px;
+    height: 200px;
+    background: var(--sand);
+    z-index: -1;
+    border-radius: 2px;
+}
+
+/* ═══ ABOUT DIAGONAL ═══ */
+.about-diagonal {
+    padding: 12rem 5%;
+    background: var(--wine);
+    color: var(--ivory);
+    clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%);
+    margin-top: -8rem;
+}
+.about-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    gap: 6rem;
+    align-items: center;
+}
+.about-img-wrap {
+    position: relative;
+}
+.about-main-img {
+    width: 100%;
+    aspect-ratio: 4/5;
+    background: var(--sand);
+    border-radius: 2px;
+}
+.about-main-img::before {
+    content: 'CASSANDRA';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--wine);
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+}
+.about-text-wrap h2 {
+    font-size: 5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+}
+.about-text-wrap p {
+    font-size: 1.1rem;
+    line-height: 2;
+    color: var(--sand);
+    margin-bottom: 2rem;
+}
+.about-signature {
+    font-family: 'Cormorant', serif;
+    font-size: 3rem;
+    font-style: italic;
+    color: var(--rose);
+    margin-top: 3rem;
+}
+
+/* ═══ SERVICES HOVER CARDS ═══ */
+.services-offset {
+    padding: 10rem 5%;
+    background: linear-gradient(180deg, var(--ivory) 0%, #E8DDD1 100%);
+}
+.services-title-section {
+    text-align: center;
+    margin-bottom: 8rem;
+}
+.services-title-section h2 {
+    font-size: 6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wine);
+    margin-bottom: 2rem;
+}
+.services-title-section p {
+    font-size: 1.2rem;
+    color: var(--rose);
+}
+.services-offset-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+}
+
+/* Service Card */
+.service-box {
+    position: relative;
+    height: 520px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 10px 40px rgba(64,18,22,0.2);
+    border-radius: 4px;
+}
+
+/* Keep offset for even cards */
+.service-box:nth-child(even) {
+    transform: translateY(3rem);
+}
+
+/* Background Image */
+.service-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+/* Gradient overlays for each service */
+.service-box:nth-child(1)::before {
+    background: linear-gradient(135deg, #C9B8A8 0%, #8B5A6B 100%);
+}
+.service-box:nth-child(2)::before {
+    background: linear-gradient(135deg, #401216 0%, #8B5A6B 100%);
+}
+.service-box:nth-child(3)::before {
+    background: linear-gradient(135deg, #8B5A6B 0%, #C9B8A8 100%);
+}
+.service-box:nth-child(4)::before {
+    background: linear-gradient(135deg, #F7F2ED 0%, #C9B8A8 100%);
+}
+
+/* Dark overlay */
+.service-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, 
+        rgba(64,18,22,0.3) 0%, 
+        rgba(64,18,22,0.6) 50%,
+        rgba(64,18,22,0.95) 100%);
+    transition: opacity 0.5s;
+    z-index: 2;
+}
+
+.service-box:hover::before {
+    transform: scale(1.1);
+}
+
+.service-box:hover::after {
+    opacity: 0.85;
+}
+
+/* Service Number - Top Left */
+.service-number {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand);
+    font-weight: 700;
+    z-index: 3;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.service-box:hover .service-number {
+    transform: translateY(-10px);
+    color: var(--ivory);
+}
+
+/* Service Title - Center */
+.service-box h3 {
+    position: absolute;
+    top: 50%;
+    left: 2rem;
+    right: 2rem;
+    transform: translateY(-50%);
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    z-index: 3;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    line-height: 1;
+}
+
+.service-box:hover h3 {
+    top: 7rem;
+    transform: translateY(0);
+}
+
+/* Content Box - Slides Up */
+.service-box-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2.5rem;
+    background: rgba(247,242,237,0.98);
+    transform: translateY(100%);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 4;
+    border-radius: 0 0 4px 4px;
+}
+
+.service-box:hover .service-box-content {
+    transform: translateY(0);
+}
+
+/* Pricing Row */
+.service-pricing {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--wine);
+}
+
+.service-time {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.service-time i {
+    font-size: 0.9rem;
+}
+
+.service-cost {
+    font-family: 'Cormorant', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--wine);
+}
+
+/* Description */
+.service-box p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--charcoal);
+    margin-bottom: 1.5rem;
+    opacity: 0.85;
+}
+
+/* Book Button */
+.service-book-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--wine);
+    color: var(--ivory);
+    border: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    border-radius: 4px;
+}
+
+.service-book-btn:hover {
+    background: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* ═══ PORTFOLIO 3D GALLERY ═══ */
+.portfolio-3d {
+    padding: 10rem 5% 8rem;
+    background: linear-gradient(180deg, var(--sand) 0%, var(--ivory) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.portfolio-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.portfolio-header h2 {
+    font-size: 6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wine);
+    margin-bottom: 1.5rem;
+}
+
+.portfolio-header p {
+    font-size: 1.2rem;
+    color: var(--charcoal);
+    margin-bottom: 3rem;
+}
+
+.portfolio-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.control-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--wine);
+    color: var(--ivory);
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-btn:hover {
+    background: var(--rose);
+    transform: scale(1.1);
+}
+
+.slide-counter {
+    font-size: 1.1rem;
+    color: var(--wine);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.portfolio-canvas-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 600px;
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(64,18,22,0.05);
+}
+
+#portfolioCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.portfolio-instruction {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+}
+
+.portfolio-instruction p {
+    color: var(--ivory);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.portfolio-instruction i {
+    margin-right: 0.5rem;
+    color: var(--sand);
+}
+
+.portfolio-info {
+    max-width: 800px;
+    margin: 4rem auto 0;
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-left: 4px solid var(--wine);
+    border-radius: 4px;
+}
+
+.portfolio-info h3 {
+    font-size: 2.5rem;
+    color: var(--wine);
+    margin-bottom: 1rem;
+}
+
+.portfolio-info p {
+    font-size: 1.1rem;
+    color: var(--charcoal);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+}
+
+.look-tags {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.tag {
+    padding: 0.5rem 1.5rem;
+    background: rgba(64,18,22,0.1);
+    color: var(--wine);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+/* ═══ JOURNAL / BLOG SECTION ═══ */
+.journal-section {
+    padding: 10rem 5%;
+    background: linear-gradient(180deg, var(--ivory) 0%, #F0E8DF 100%);
+}
+
+.journal-header {
+    text-align: center;
+    margin-bottom: 6rem;
+}
+
+.journal-header h2 {
+    font-size: 6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wine);
+    margin-bottom: 2rem;
+}
+
+.journal-header p {
+    font-size: 1.2rem;
+    color: var(--rose);
+}
+
+/* Category Filters */
+.journal-filters {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 6rem;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 1rem 2.5rem;
+    background: transparent;
+    border: 2px solid var(--wine);
+    color: var(--wine);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    border-radius: 4px;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: var(--wine);
+    color: var(--ivory);
+}
+
+/* Journal Grid */
+.journal-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+}
+
+.journal-card {
+    background: white;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s;
+    border: 1px solid rgba(64,18,22,0.1);
+    border-radius: 4px;
+}
+
+.journal-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(64,18,22,0.15);
+}
+
+.journal-card-image {
+    width: 100%;
+    height: 300px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.journal-card-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, rgba(64,18,22,0.3) 100%);
+}
+
+.journal-category-tag {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    padding: 0.5rem 1.2rem;
+    background: var(--wine);
+    color: var(--ivory);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    z-index: 2;
+    border-radius: 20px;
+}
+
+.journal-card-content {
+    padding: 2.5rem;
+}
+
+.journal-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rose);
+}
+
+.journal-card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--wine);
+    line-height: 1.3;
+}
+
+.journal-excerpt {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--charcoal);
+    opacity: 0.85;
+    margin-bottom: 2rem;
+}
+
+.read-more {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--wine);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: gap 0.3s;
+}
+
+.journal-card:hover .read-more {
+    gap: 1rem;
+}
+
+/* Article Modal */
+.article-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,37,34,0.95);
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 3rem 5%;
+}
+
+.article-modal.active {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.article-modal-content {
+    background: var(--ivory);
+    max-width: 900px;
+    width: 100%;
+    margin: 2rem auto;
+    position: relative;
+    padding: 5rem;
+    animation: slideUp 0.5s ease-out;
+    border-radius: 4px;
+}
+
+.article-close {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    width: 50px;
+    height: 50px;
+    background: var(--wine);
+    color: var(--ivory);
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.article-close:hover {
+    background: var(--rose);
+    transform: rotate(90deg);
+}
+
+.article-header-image {
+    width: 100%;
+    height: 400px;
+    background-size: cover;
+    background-position: center;
+    margin-bottom: 3rem;
+    border-radius: 4px;
+}
+
+.article-category {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    background: var(--wine);
+    color: var(--ivory);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    border-radius: 20px;
+}
+
+.article-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wine);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+}
+
+.article-meta {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--sand);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rose);
+}
+
+.article-body {
+    font-size: 1.1rem;
+    line-height: 2;
+    color: var(--charcoal);
+}
+
+.article-body h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 3rem 0 1.5rem;
+    color: var(--wine);
+}
+
+.article-body p {
+    margin-bottom: 2rem;
+}
+
+.article-body ul,
+.article-body ol {
+    margin: 2rem 0 2rem 2rem;
+}
+
+.article-body li {
+    margin-bottom: 1rem;
+}
+
+.article-body strong {
+    color: var(--wine);
+    font-weight: 600;
+}
+
+.article-body a {
+    color: var(--wine);
+    text-decoration: underline;
+    transition: color 0.3s;
+}
+
+.article-body a:hover {
+    color: var(--rose);
+}
+
+/* Affiliate Product Box */
+.product-recommendation {
+    background: linear-gradient(135deg, rgba(201,184,168,0.1) 0%, rgba(139,90,107,0.1) 100%);
+    padding: 2rem;
+    margin: 3rem 0;
+    border-left: 4px solid var(--wine);
+    border-radius: 0 4px 4px 0;
+}
+
+.product-recommendation h4 {
+    font-size: 1.3rem;
+    color: var(--wine);
+    margin-bottom: 1rem;
+}
+
+.product-recommendation p {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+.affiliate-link {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: var(--wine);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+
+.affiliate-link:hover {
+    background: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* ═══ BOOKING ═══ */
+.booking-full {
+    background: var(--charcoal);
+    color: var(--ivory);
+    padding: 8rem 5%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.booking-full::before {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(156,121,97,0.15) 0%, transparent 70%);
+    top: -120px;
+    right: -100px;
+    pointer-events: none;
+}
+
+.booking-full::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(156,121,97,0.1) 0%, transparent 70%);
+    bottom: -80px;
+    left: -80px;
+    pointer-events: none;
+}
+
+.booking-content {
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    text-align: center;
+}
+
+.booking-full h2 {
+    font-size: 3.5rem;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+}
+
+.booking-full > .booking-content > p {
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    color: var(--sand);
+    margin-bottom: 2.5rem;
+}
+
+/* Progress Bar */
+.progress-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2.8rem;
+    margin: 2rem 0 3rem;
+    position: relative;
+    align-items: center;
+}
+
+.progress-step {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(247,242,237,0.25);
+    background: transparent;
+    color: rgba(247,242,237,0.35);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    transition: all 0.45s cubic-bezier(.4, 0, .2, 1);
+    font-family: 'Cormorant', serif;
+    flex-shrink: 0;
+}
+
+.progress-step.active {
+    border-color: var(--sand);
+    color: var(--ivory);
+    background: rgba(201,184,168,0.25);
+}
+
+.progress-step.done {
+    border-color: var(--sand);
+    background: var(--sand);
+    color: var(--charcoal);
+}
+
+.progress-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 2px;
+    width: calc(100% - 220px);
+    background: rgba(247,242,237,0.1);
+    z-index: 0;
+}
+
+.progress-line-fill {
+    height: 100%;
+    background: var(--sand);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Step Panels */
+.step-panel {
+    display: none;
+    animation: fadeSlideUp 0.45s cubic-bezier(.4, 0, .2, 1);
+}
+
+.step-panel.active {
+    display: block;
+}
+
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Service Picker */
+.svc-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    text-align: left;
+    margin-bottom: 2rem;
+}
+
+.svc-pick-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.svc-pick-card:hover {
+    border-color: var(--sand);
+    background: rgba(255,255,255,0.08);
+}
+
+.svc-pick-card.selected {
+    border-color: var(--sand);
+    background: rgba(201,184,168,0.2);
+}
+
+.svc-pick-card .sp-name {
+    font-size: 0.9rem;
+    color: var(--ivory);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.06em;
+    font-family: 'Cormorant', serif;
+}
+
+.svc-pick-card .sp-dur {
+    font-size: 0.7rem;
+    color: var(--sand);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.svc-pick-card .sp-price {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--ivory);
+    margin-top: 0.5rem;
+}
+
+/* Calendar */
+.cal-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.cal-month {
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    color: var(--ivory);
+}
+
+.cal-nav {
+    background: none;
+    border: none;
+    color: var(--sand);
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+    font-family: 'Cormorant', serif;
+}
+
+.cal-nav:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--ivory);
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 0.8rem 0.5rem 0.7rem;
+    gap: 0.25rem;
+}
+
+.cal-dow {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-align: center;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.3rem;
+}
+
+.cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: rgba(247,242,237,0.45);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    font-family: 'Cormorant', serif;
+    background: transparent;
+}
+
+.cal-day:hover:not(.cal-empty):not(.cal-past) {
+    background: rgba(255,255,255,0.1);
+    color: var(--ivory);
+    border-color: rgba(255,255,255,0.2);
+}
+
+.cal-day.cal-today {
+    color: var(--ivory);
+    border-color: rgba(201,184,168,0.5);
+    background: rgba(201,184,168,0.12);
+}
+
+.cal-day.cal-selected {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--charcoal);
+    box-shadow: 0 2px 8px rgba(201,184,168,0.35);
+}
+
+.cal-day.cal-past {
+    opacity: 0.22;
+    cursor: default;
+}
+
+.cal-day.cal-empty {
+    cursor: default;
+}
+
+/* Time Slots */
+.slots-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-align: left;
+    margin: 1.4rem 0 0.7rem;
+}
+
+.slots-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.slot-btn {
+    padding: 0.6rem 0.3rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(247,242,237,0.7);
+    font-size: 0.72rem;
+    font-family: 'Cormorant', serif;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+}
+
+.slot-btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.3);
+    color: var(--ivory);
+}
+
+.slot-btn.selected {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--charcoal);
+}
+
+/* Form Inputs */
+.bf-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+}
+
+.bf-group {
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+.bf-group label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+}
+
+.bf-group input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--ivory);
+    font-size: 0.85rem;
+    font-family: 'Montserrat', sans-serif;
+    border-radius: 4px;
+    outline: none;
+    transition: all 0.25s;
+}
+
+.bf-group input:focus {
+    border-color: var(--sand);
+    background: rgba(255,255,255,0.09);
+}
+
+.bf-group input::placeholder {
+    color: rgba(247,242,237,0.32);
+}
+
+/* Summary Box */
+.summary-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 1.5rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.82rem;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-row .sr-label {
+    color: var(--sand);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.summary-row .sr-val {
+    color: var(--ivory);
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.summary-total span {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sand);
+}
+
+.summary-total strong {
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--ivory);
+}
+
+/* Navigation Buttons */
+.bf-nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.6rem;
+}
+
+.bf-btn {
+    padding: 0.7rem 2.2rem;
+    background: transparent;
+    border: 1px solid var(--ivory);
+    color: var(--ivory);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.bf-btn:hover {
+    background: var(--ivory);
+    color: var(--charcoal);
+}
+
+.bf-btn.primary {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--charcoal);
+}
+
+.bf-btn.primary:hover {
+    background: #b08a6e;
+    border-color: #b08a6e;
+}
+
+.bf-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.bf-btn:disabled:hover {
+    background: transparent;
+    color: var(--ivory);
+}
+
+/* Confirmation */
+.booking-confirmation {
+    text-align: center;
+    padding: 1.5rem 0;
+}
+
+.conf-check {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid var(--sand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    color: var(--sand);
+    animation: popIn 0.5s cubic-bezier(.4, 0, .2, 1);
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.booking-confirmation h3 {
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--ivory);
+    margin-bottom: 0.8rem;
+}
+
+.booking-confirmation p {
+    font-size: 0.9rem;
+    color: var(--sand);
+    margin-bottom: 0.4rem;
+}
+
+.new-btn {
+    margin-top: 1.8rem;
+    padding: 0.7rem 2.2rem;
+    background: transparent;
+    border: 1px solid var(--sand);
+    color: var(--sand);
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    transition: all 0.3s;
+    border-radius: 4px;
+}
+
+.new-btn:hover {
+    background: var(--sand);
+    color: var(--charcoal);
+}
+
+/* ═══ VISIT/CONTACT SECTION ═══ */
+.visit-section {
+    padding: 10rem 5%;
+    background: var(--ivory);
+}
+
+.visit-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+}
+
+.visit-info h2 {
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--wine);
+    margin-bottom: 2rem;
+    line-height: 1.1;
+}
+
+.visit-info p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--charcoal);
+    margin-bottom: 3rem;
+}
+
+/* Google Map Container */
+.map-container {
+    width: 100%;
+    height: 400px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+    box-shadow: 0 10px 40px rgba(64,18,22,0.1);
+}
+
+#googleMap {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.contact-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--wine);
+    color: var(--ivory);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.contact-text h4 {
+    font-size: 1.1rem;
+    color: var(--wine);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.contact-text p {
+    font-size: 1rem;
+    color: var(--charcoal);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.contact-text a {
+    color: var(--rose);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.contact-text a:hover {
+    color: var(--wine);
+    text-decoration: underline;
+}
+
+.contact-hours {
+    background: rgba(64,18,22,0.05);
+    padding: 2rem;
+    border-radius: 4px;
+    border-left: 4px solid var(--rose);
+}
+
+.contact-hours h4 {
+    font-size: 1.1rem;
+    color: var(--wine);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.contact-hours p {
+    font-size: 1rem;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+}
+
+.contact-hours p span:last-child {
+    font-weight: 600;
+    color: var(--wine);
+}
+
+/* Contact Form */
+.contact-form {
+    background: white;
+    padding: 3rem;
+    border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(64,18,22,0.1);
+}
+
+.contact-form h3 {
+    font-size: 2.5rem;
+    color: var(--wine);
+    margin-bottom: 2rem;
+    font-weight: 700;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--wine);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid rgba(64,18,22,0.2);
+    border-radius: 4px;
+    font-size: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--charcoal);
+    background: var(--ivory);
+    transition: all 0.3s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--rose);
+    box-shadow: 0 0 0 2px rgba(139,90,107,0.1);
+}
+
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1.2rem;
+    background: var(--wine);
+    color: var(--ivory);
+    border: none;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.submit-btn:hover {
+    background: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* ═══ FOOTER ═══ */
+.footer {
+    background: var(--wine);
+    color: var(--ivory);
+    padding: 8rem 5% 3rem;
+}
+
+.footer-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+}
+
+.footer-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.footer-main h3 {
+    font-family: 'Cormorant', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    margin-bottom: 2rem;
+    line-height: 1;
+}
+
+.footer-main p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--sand);
+    margin-bottom: 2rem;
+    max-width: 400px;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.social-link {
+    width: 40px;
+    height: 40px;
+    background: rgba(247,242,237,0.1);
+    color: var(--sand);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s;
+    font-size: 1rem;
+}
+
+.social-link:hover {
+    background: var(--sand);
+    color: var(--wine);
+    transform: translateY(-3px);
+}
+
+.footer-col h4 {
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 2rem;
+    font-weight: 600;
+}
+
+.footer-col ul {
+    list-style: none;
+}
+
+.footer-col ul li {
+    margin-bottom: 1rem;
+}
+
+.footer-col ul li a {
+    color: var(--sand);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.footer-col ul li a:hover {
+    color: var(--ivory);
+    transform: translateX(5px);
+}
+
+.footer-col ul li a i {
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.footer-col ul li.contact-info {
+    color: var(--sand);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+}
+
+.footer-col ul li.contact-info i {
+    margin-top: 0.2rem;
+    color: var(--rose);
+    font-size: 0.9rem;
+}
+
+.footer-base {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(247,242,237,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.footer-base p {
+    font-size: 0.85rem;
+    color: var(--sand);
+    margin: 0;
+}
+
+.footer-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.footer-links a {
+    color: var(--sand);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: var(--ivory);
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 1200px) {
+    .footer-layout {
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+    }
+    
+    .footer-main {
+        grid-column: 1 / -1;
+        text-align: center;
+        align-items: center;
+    }
+    
+    .footer-main p {
+        max-width: 600px;
+    }
+}
+
+@media (max-width: 1024px) {
+    /* Mobile Navigation */
+    .hamburger {
+        display: flex;
+    }
+    
+    .nav-links {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 80%;
+        max-width: 350px;
+        height: 100vh;
+        background: var(--wine);
+        flex-direction: column;
+        padding: 8rem 2rem 2rem;
+        gap: 2rem;
+        transition: right 0.3s ease;
+        box-shadow: -5px 0 20px rgba(0,0,0,0.3);
+        z-index: 999;
+    }
+    
+    .nav-links.active {
+        right: 0;
+    }
+    
+    .nav-links a {
+        color: var(--ivory);
+        font-size: 1.1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(247,242,237,0.1);
+        width: 100%;
+        text-align: center;
+    }
+    
+    .nav-links a::after {
+        display: none;
+    }
+    
+    /* Mobile Book Button - Fixed Position */
+    .mobile-book-btn {
+        display: block;
+        margin-top: 2rem;
+        padding: 1rem 2rem;
+        background: var(--sand);
+        color: var(--wine);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        font-weight: 600;
+        border-radius: 4px;
+        text-align: center;
+        transition: all 0.3s;
+        width: 100%;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .mobile-book-btn:hover {
+        background: var(--ivory);
+        transform: translateY(-2px);
+    }
+    
+    /* Hide desktop book button on mobile */
+    .nav-book-btn {
+        display: none;
+    }
+    
+    .hero-asymmetric,
+    .about-grid,
+    .visit-container {
+        grid-template-columns: 1fr;
+        gap: 4rem;
+    }
+    
+    .services-offset-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .service-box:nth-child(even) {
+        transform: translateY(0);
+    }
+    
+    .service-box {
+        height: 480px;
+    }
+    
+    .journal-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+    
+    .portfolio-canvas-wrapper {
+        height: 500px;
+    }
+    
+    .map-container {
+        height: 350px;
+    }
+}
+
+@media (max-width: 768px) {
+    .booking-full h2 {
+        font-size: 2.5rem;
+    }
+    
+    .svc-picker {
+        grid-template-columns: 1fr;
+    }
+    
+    .bf-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .slots-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .visit-container {
+        gap: 3rem;
+    }
+    
+    .contact-form {
+        padding: 2rem;
+    }
+    
+    .footer-layout {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+    }
+    
+    .footer-col ul li a {
+        justify-content: center;
+    }
+    
+    .footer-col ul li.contact-info {
+        justify-content: center;
+    }
+    
+    .footer-base {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .footer-links {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .map-container {
+        height: 300px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-text-side h1 { 
+        font-size: 4rem; 
+    }
+    
+    .services-title-section h2,
+    .portfolio-header h2,
+    .journal-header h2,
+    .visit-info h2 {
+        font-size: 3.5rem;
+    }
+    
+    .about-text-wrap h2 {
+        font-size: 3.5rem;
+    }
+    
+    .service-box {
+        height: 420px;
+    }
+    
+    .service-box h3 {
+        font-size: 2.8rem;
+    }
+    
+    .service-box-content {
+        padding: 2rem;
+    }
+    
+    .journal-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .journal-filters {
+        gap: 1rem;
+    }
+    
+    .filter-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.7rem;
+    }
+    
+    .article-modal-content {
+        padding: 3rem 2rem;
+    }
+    
+    .article-title {
+        font-size: 2.5rem;
+    }
+    
+    .article-header-image {
+        height: 250px;
+    }
+    
+    .portfolio-canvas-wrapper {
+        height: 400px;
+    }
+    
+    .portfolio-header h2 {
+        font-size: 3rem;
+    }
+    
+    .visit-info h2 {
+        font-size: 3rem;
+    }
+    
+    .contact-form h3 {
+        font-size: 2rem;
+    }
+    
+    .footer-main h3 {
+        font-size: 2.5rem;
+    }
+    
+    .map-container {
+        height: 250px;
+    }
+}
+
+/* Mobile tap activation for service cards */
+@media (hover: none) {
+    .service-box.active::before {
+        transform: scale(1.1);
+    }
+    .service-box.active::after {
+        opacity: 0.85;
+    }
+    .service-box.active .service-number {
+        transform: translateY(-10px);
+        color: var(--ivory);
+    }
+    .service-box.active h3 {
+        top: 7rem;
+        transform: translateY(0);
+    }
+    .service-box.active .service-box-content {
+        transform: translateY(0);
+    }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ LANDING PAGE ANIMATION ═══ -->
+<div class="landing-overlay">
+    <div class="landing-particles" id="landingParticles"></div>
+    <div class="landing-logo">INSIDE</div>
+    <div class="landing-tagline">Montreal Makeup Artistry</div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+    <div class="nav-wrap">
+        <a href="#home" class="logo">INSIDE</a>
+        <nav>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#portfolio">Portfolio</a></li>
+                <li><a href="#journal">Journal</a></li>
+                <li><a href="#visit">Visit</a></li>
+                <!-- Mobile Book Now Button -->
+                <li class="mobile-book-btn-container">
+                    <a href="#booking" class="mobile-book-btn">Book Now</a>
+                </li>
+            </ul>
+        </nav>
+        <a href="#booking" class="nav-book-btn">Book Now</a>
+        <button class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</header>
+
+<!-- ═══ HERO ASYMMETRIC ═══ -->
+<section class="hero-asymmetric" id="home">
+    <div class="hero-text-side">
+        <h1>Modern Artistry, Timeless Elegance</h1>
+        <p>Montreal makeup artist specializing in soft glam and bridal beauty. Creating looks that enhance, not mask, your natural radiance.</p>
+        <div class="hero-btn-group">
+            <a href="#booking" class="btn-dark">Book Now</a>
+            <a href="#portfolio" class="btn-outline-dark">View Work</a>
+        </div>
+    </div>
+    <div class="hero-visual-side">
+        <div class="hero-accent-box"></div>
+        <div class="hero-img-main"></div>
+    </div>
+</section>
+
+<!-- ═══ ABOUT DIAGONAL ═══ -->
+<section class="about-diagonal" id="about">
+    <div class="about-grid">
+        <div class="about-img-wrap">
+            <div class="about-main-img"></div>
+        </div>
+        <div class="about-text-wrap">
+            <h2>Meet Cassandra</h2>
+            <p>I believe makeup should enhance, not transform. My approach is rooted in celebrating your natural beauty—bringing forward what's already there with intention and artistry.</p>
+            <p>Each session is a collaboration. We work together to create a look that feels authentically you, whether it's for your wedding day, a milestone event, or simply because you deserve to feel extraordinary.</p>
+            <p>Based in Montreal, serving clients who value craft and timeless aesthetic.</p>
+            <div class="about-signature">— Cassandra</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ SERVICES HOVER CARDS ═══ -->
+<section class="services-offset" id="services">
+    <div class="services-title-section">
+        <h2>Services</h2>
+        <p>Curated experiences for your most meaningful moments</p>
+    </div>
+    <div class="services-offset-grid">
+        <div class="service-box">
+            <p class="service-number">01 — Soft Glam</p>
+            <h3>Soft Glam</h3>
+            <div class="service-box-content">
+                <div class="service-pricing">
+                    <span class="service-time">
+                        <i class="far fa-clock"></i>
+                        60 Minutes
+                    </span>
+                    <span class="service-cost">$85</span>
+                </div>
+                <p>Natural enhancement with subtle definition and luminous skin. Perfect for any occasion requiring polished elegance.</p>
+                <button class="service-book-btn" data-service="0">Book This Service</button>
+            </div>
+        </div>
+        
+        <div class="service-box">
+            <p class="service-number">02 — Full Glam</p>
+            <h3>Full Glam</h3>
+            <div class="service-box-content">
+                <div class="service-pricing">
+                    <span class="service-time">
+                        <i class="far fa-clock"></i>
+                        90 Minutes
+                    </span>
+                    <span class="service-cost">$120</span>
+                </div>
+                <p>Bold, dramatic makeup for special occasions. Long-lasting formulas designed for celebration and photography.</p>
+                <button class="service-book-btn" data-service="1">Book This Service</button>
+            </div>
+        </div>
+        
+        <div class="service-box">
+            <p class="service-number">03 — Bridal</p>
+            <h3>Bridal</h3>
+            <div class="service-box-content">
+                <div class="service-pricing">
+                    <span class="service-time">
+                        <i class="far fa-clock"></i>
+                        120 Minutes
+                    </span>
+                    <span class="service-cost">$200</span>
+                </div>
+                <p>Complete wedding service including consultation, trial, day-of application, and touch-up kit for flawless results.</p>
+                <button class="service-book-btn" data-service="2">Book This Service</button>
+            </div>
+        </div>
+        
+        <div class="service-box">
+            <p class="service-number">04 — Lesson</p>
+            <h3>Makeup Lesson</h3>
+            <div class="service-box-content">
+                <div class="service-pricing">
+                    <span class="service-time">
+                        <i class="far fa-clock"></i>
+                        90 Minutes
+                    </span>
+                    <span class="service-cost">$150</span>
+                </div>
+                <p>Personalized instruction tailored to your features. Learn techniques and receive product guidance for daily application.</p>
+                <button class="service-book-btn" data-service="3">Book This Service</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PORTFOLIO 3D GALLERY ═══ -->
+<section class="portfolio-3d" id="portfolio">
+    <div class="portfolio-header">
+        <h2>Portfolio</h2>
+        <p>Interactive before & after transformations</p>
+        <div class="portfolio-controls">
+            <button class="control-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+            <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">6</span></span>
+            <button class="control-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+    
+    <!-- Three.js Canvas -->
+    <div class="portfolio-canvas-wrapper">
+        <canvas id="portfolioCanvas"></canvas>
+        <div class="portfolio-instruction">
+            <p><i class="fas fa-mouse"></i> Drag to reveal before/after • Click to flip card</p>
+        </div>
+    </div>
+    
+    <!-- Card Info Overlay -->
+    <div class="portfolio-info" id="portfolioInfo">
+        <h3 id="lookTitle">Soft Glam Transformation</h3>
+        <p id="lookDesc">Natural enhancement with luminous skin and subtle definition</p>
+        <div class="look-tags" id="lookTags">
+            <span class="tag">Soft Glam</span>
+            <span class="tag">Event Makeup</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ JOURNAL SECTION ═══ -->
+<section class="journal-section" id="journal">
+    <div class="journal-header">
+        <h2>Journal</h2>
+        <p>Beauty insights, product favorites, and soft glam secrets</p>
+    </div>
+    
+    <!-- Category Filters -->
+    <div class="journal-filters">
+        <button class="filter-btn active" data-category="all">All Articles</button>
+        <button class="filter-btn" data-category="soft-glam">Soft Glam Education</button>
+        <button class="filter-btn" data-category="products">Product Reviews</button>
+        <button class="filter-btn" data-category="inspiration">Beauty Inspiration</button>
+        <button class="filter-btn" data-category="tips">Client Tips</button>
+    </div>
+    
+    <!-- Journal Grid -->
+    <div class="journal-grid" id="journalGrid">
+        
+        <!-- Article 1: Soft Glam Tutorial -->
+        <article class="journal-card" data-category="soft-glam" data-article="1">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #C9B8A8 0%, #8B5A6B 100%);">
+                <span class="journal-category-tag">Soft Glam Education</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>8 min read</span>
+                    <span>Jan 15, 2026</span>
+                </div>
+                <h3>How to Achieve the Perfect Soft Glam Makeup Look</h3>
+                <p class="journal-excerpt">Master the art of soft glam with this complete guide to creating a naturally elevated look that's perfect for any occasion.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+        <!-- Article 2: Product Reviews -->
+        <article class="journal-card" data-category="products" data-article="2">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #401216 0%, #8B5A6B 100%);">
+                <span class="journal-category-tag">Product Reviews</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>6 min read</span>
+                    <span>Jan 12, 2026</span>
+                </div>
+                <h3>My Professional Makeup Kit Favorites as a Montreal Makeup Artist</h3>
+                <p class="journal-excerpt">The exact products I use on every client to create flawless, camera-ready makeup that lasts all day.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+        <!-- Article 3: Soft Glam vs Full Glam -->
+        <article class="journal-card" data-category="soft-glam" data-article="3">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #8B5A6B 0%, #C9B8A8 100%);">
+                <span class="journal-category-tag">Soft Glam Education</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>5 min read</span>
+                    <span>Jan 10, 2026</span>
+                </div>
+                <h3>Soft Glam vs Full Glam: Which One Is For You?</h3>
+                <p class="journal-excerpt">Understanding the difference between soft glam and full glam makeup, and how to choose the right style for your event.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+        <!-- Article 4: Client Prep -->
+        <article class="journal-card" data-category="tips" data-article="4">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #F7F2ED 0%, #C9B8A8 100%);">
+                <span class="journal-category-tag">Client Tips</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>4 min read</span>
+                    <span>Jan 8, 2026</span>
+                </div>
+                <h3>Skin Prep Before a Makeup Appointment (Most Clients Skip This)</h3>
+                <p class="journal-excerpt">The simple skincare routine that ensures your makeup goes on flawlessly and lasts through your entire event.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+        <!-- Article 5: Bridal Makeup -->
+        <article class="journal-card" data-category="soft-glam" data-article="5">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #C9B8A8 0%, #401216 100%);">
+                <span class="journal-category-tag">Soft Glam Education</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>10 min read</span>
+                    <span>Jan 5, 2026</span>
+                </div>
+                <h3>The Exact Products I Use for Long-Lasting Bridal Makeup</h3>
+                <p class="journal-excerpt">From foundation to setting spray, these are the wedding day heroes that keep brides looking flawless for 12+ hours.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+        <!-- Article 6: Photography -->
+        <article class="journal-card" data-category="inspiration" data-article="6">
+            <div class="journal-card-image" style="background: linear-gradient(135deg, #8B5A6B 0%, #401216 100%);">
+                <span class="journal-category-tag">Beauty Inspiration</span>
+            </div>
+            <div class="journal-card-content">
+                <div class="journal-meta">
+                    <span>7 min read</span>
+                    <span>Jan 3, 2026</span>
+                </div>
+                <h3>Makeup That Looks Good in Flash Photography</h3>
+                <p class="journal-excerpt">Why professional makeup translates better on camera and the techniques that ensure you photograph beautifully.</p>
+                <span class="read-more">Read Article →</span>
+            </div>
+        </article>
+        
+    </div>
+</section>
+
+<!-- Article Modal -->
+<div class="article-modal" id="articleModal">
+    <div class="article-modal-content" id="articleContent">
+        <button class="article-close" onclick="closeArticle()">×</button>
+        <!-- Content will be dynamically inserted -->
+    </div>
+</div>
+
+<!-- ═══ BOOKING ═══ -->
+<section class="booking-full" id="booking">
+    <div class="booking-content">
+        <h2>BOOK NOW</h2>
+        <p>Ready to look and feel your best?</p>
+        
+        <!-- Progress Bar with Numbers -->
+        <div class="progress-bar">
+            <div class="progress-line"><div class="progress-line-fill" id="progressFill"></div></div>
+            <div class="progress-step active" id="ps-1">1</div>
+            <div class="progress-step" id="ps-2">2</div>
+            <div class="progress-step" id="ps-3">3</div>
+            <div class="progress-step" id="ps-4">4</div>
+        </div>
+        
+        <!-- Step 1: Service Selection -->
+        <div class="step-panel active" id="step-1">
+            <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Choose the service you'd like</p>
+            <div class="svc-picker" id="svcPicker">
+                <div class="svc-pick-card" data-service="0">
+                    <div class="sp-name">Soft Glam</div>
+                    <div class="sp-dur">60 min</div>
+                    <div class="sp-price">$85</div>
+                </div>
+                <div class="svc-pick-card" data-service="1">
+                    <div class="sp-name">Full Glam</div>
+                    <div class="sp-dur">90 min</div>
+                    <div class="sp-price">$120</div>
+                </div>
+                <div class="svc-pick-card" data-service="2">
+                    <div class="sp-name">Bridal</div>
+                    <div class="sp-dur">120 min</div>
+                    <div class="sp-price">$200</div>
+                </div>
+                <div class="svc-pick-card" data-service="3">
+                    <div class="sp-name">Makeup Lesson</div>
+                    <div class="sp-dur">90 min</div>
+                    <div class="sp-price">$150</div>
+                </div>
+            </div>
+            <div class="bf-nav">
+                <button class="bf-btn primary" id="btn-next1" onclick="goStep(2)">Continue →</button>
+            </div>
+        </div>
+        
+        <!-- Step 2: Date & Time -->
+        <div class="step-panel" id="step-2">
+            <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Pick a date and time</p>
+            <div class="cal-card">
+                <div class="cal-header">
+                    <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+                    <div class="cal-month" id="calMonth">February 2026</div>
+                    <button class="cal-nav" onclick="changeMonth(1)">›</button>
+                </div>
+                <div class="cal-grid" id="calGrid">
+                    <!-- Calendar will be populated by JavaScript -->
+                </div>
+            </div>
+            <div class="slots-label">Available Time Slots</div>
+            <div class="slots-grid" id="slotsGrid">
+                <!-- Time slots will be populated by JavaScript -->
+            </div>
+            <div class="bf-nav">
+                <button class="bf-btn" onclick="goStep(1)">← Back</button>
+                <button class="bf-btn primary" id="btn-next2" onclick="goStep(3)">Continue →</button>
+            </div>
+        </div>
+        
+        <!-- Step 3: Your Details -->
+        <div class="step-panel" id="step-3">
+            <p style="font-size:0.78rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1.2rem;">Your details</p>
+            <div class="bf-row">
+                <div class="bf-group"><label>First Name</label><input type="text" id="ws-fname" placeholder="First name"></div>
+                <div class="bf-group"><label>Last Name</label><input type="text" id="ws-lname" placeholder="Last name"></div>
+            </div>
+            <div class="bf-row">
+                <div class="bf-group"><label>Email</label><input type="email" id="ws-email" placeholder="your@email.com"></div>
+                <div class="bf-group"><label>Phone</label><input type="tel" id="ws-phone" placeholder="514-123-4567"></div>
+            </div>
+            <div class="bf-group"><label>Notes (Optional)</label><input type="text" id="ws-notes" placeholder="Any special requests or preferences"></div>
+            <div class="bf-nav">
+                <button class="bf-btn" onclick="goStep(2)">← Back</button>
+                <button class="bf-btn primary" onclick="goStep(4)">Continue →</button>
+            </div>
+        </div>
+        
+        <!-- Step 4: Summary & Payment -->
+        <div class="step-panel" id="step-4">
+            <div class="summary-box" id="summaryBox">
+                <!-- Summary will be populated by JavaScript -->
+            </div>
+            
+            <!-- Payment Options -->
+            <div style="margin: 2rem 0;">
+                <p style="font-size:0.72rem; letter-spacing:0.14em; color:var(--sand); margin-bottom:1rem; text-align:left;">PAYMENT OPTIONS</p>
+                <div style="display:grid; gap:0.8rem; margin-bottom:1.5rem;">
+                    <label style="display:flex; align-items:center; padding:1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:6px; cursor:pointer; transition:all 0.25s;">
+                        <input type="radio" name="payment" value="deposit" checked style="margin-right:1rem; width:18px; height:18px;">
+                        <div style="flex:1;">
+                            <div style="font-size:0.9rem; color:var(--ivory); margin-bottom:0.2rem;">50% Deposit ($<span id="depositAmount">40</span>)</div>
+                            <div style="font-size:0.7rem; color:var(--sand);">Pay remaining balance day-of</div>
+                        </div>
+                    </label>
+                    <label style="display:flex; align-items:center; padding:1rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:6px; cursor:pointer; transition:all 0.25s;">
+                        <input type="radio" name="payment" value="full" style="margin-right:1rem; width:18px; height:18px;">
+                        <div style="flex:1;">
+                            <div style="font-size:0.9rem; color:var(--ivory); margin-bottom:0.2rem;">Pay in Full ($<span id="fullAmount">85</span>)</div>
+                            <div style="font-size:0.7rem; color:var(--sand);">Complete payment now</div>
+                        </div>
+                    </label>
+                </div>
+                
+                <!-- Stripe Card Element -->
+                <div id="card-element" style="padding:1rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:6px; margin-bottom:1rem;"></div>
+                <div id="card-errors" style="color:#e08080; font-size:0.8rem; margin-top:0.5rem;"></div>
+            </div>
+            
+            <div class="bf-nav">
+                <button class="bf-btn" onclick="goStep(3)">← Back</button>
+                <button class="bf-btn primary" id="btn-confirm" onclick="submitBooking()">Pay & Confirm</button>
+            </div>
+        </div>
+        
+        <!-- Confirmation -->
+        <div class="booking-confirmation" id="bookingConfirmation" style="display:none;">
+            <div class="conf-check">✓</div>
+            <h3>THANK YOU</h3>
+            <p>Your appointment has been confirmed!</p>
+            <p style="color:var(--sand); margin-top:0.8rem;">You'll receive a confirmation email shortly.</p>
+            <button class="new-btn" onclick="resetBooking()">Book Another</button>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ VISIT/CONTACT SECTION ═══ -->
+<section class="visit-section" id="visit">
+    <div class="visit-container">
+        <div class="visit-info">
+            <h2>Visit Us</h2>
+            <p>Located in the heart of Montreal, our studio provides a serene and professional environment where we can create beautiful makeup looks together.</p>
+            
+            <!-- Google Map iFrame -->
+            <div class="map-container">
+                <iframe 
+                    id="googleMap"
+                    src="https://maps.google.com/maps?q=105+rue+Chabanel+Ouest+Montreal+QC+Canada&hl=en&z=15&output=embed"
+                    width="100%"
+                    height="100%"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+            
+            <div class="contact-details">
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h4>Studio Location</h4>
+                        <p>105 rue Chabanel Ouest<br>Montreal, QC H2N 1E2</p>
+                        <a href="https://maps.google.com/maps?q=105+rue+Chabanel+Ouest+Montreal+QC+Canada" target="_blank" id="directionsLink">Get directions →</a>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h4>Contact Phone</h4>
+                        <p><a href="tel:+15145550123">(514) 555-0123</a></p>
+                        <p>Available for consultations Monday-Friday</p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h4>Email Address</h4>
+                        <p><a href="mailto:hello@insidebycass.com">hello@insidebycass.com</a></p>
+                        <p>Response within 24 hours</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-hours">
+                <h4>Studio Hours</h4>
+                <p><span>Monday - Friday</span><span>9:00 AM - 6:00 PM</span></p>
+                <p><span>Saturday</span><span>10:00 AM - 4:00 PM</span></p>
+                <p><span>Sunday</span><span>By appointment only</span></p>
+            </div>
+        </div>
+        
+        <div class="contact-form">
+            <h3>Send a Message</h3>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="contactName">Full Name *</label>
+                    <input type="text" id="contactName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactEmail">Email Address *</label>
+                    <input type="email" id="contactEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactPhone">Phone Number</label>
+                    <input type="tel" id="contactPhone" name="phone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactSubject">Subject</label>
+                    <input type="text" id="contactSubject" name="subject">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactMessage">Message *</label>
+                    <textarea id="contactMessage" name="message" required></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+    <div class="footer-layout">
+        <div class="footer-main">
+            <h3>INSIDE</h3>
+            <p>Montreal makeup artistry celebrating natural beauty through refined, modern technique. Specializing in soft glam, bridal, and special event makeup.</p>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-pinterest-p"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Services</h4>
+            <ul>
+                <li><a href="#services"><i class="fas fa-chevron-right"></i> Soft Glam</a></li>
+                <li><a href="#services"><i class="fas fa-chevron-right"></i> Full Glam</a></li>
+                <li><a href="#services"><i class="fas fa-chevron-right"></i> Bridal</a></li>
+                <li><a href="#services"><i class="fas fa-chevron-right"></i> Makeup Lessons</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Navigation</h4>
+            <ul>
+                <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                <li><a href="#about"><i class="fas fa-chevron-right"></i> About</a></li>
+                <li><a href="#portfolio"><i class="fas fa-chevron-right"></i> Portfolio</a></li>
+                <li><a href="#journal"><i class="fas fa-chevron-right"></i> Journal</a></li>
+                <li><a href="#visit"><i class="fas fa-chevron-right"></i> Visit</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Contact Info</h4>
+            <ul>
+                <li class="contact-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>105 rue Chabanel Ouest<br>Montreal, QC H2N 1E2</span>
+                </li>
+                <li class="contact-info">
+                    <i class="fas fa-phone"></i>
+                    <span><a href="tel:+15145550123">(514) 555-0123</a></span>
+                </li>
+                <li class="contact-info">
+                    <i class="fas fa-envelope"></i>
+                    <span><a href="mailto:hello@insidebycass.com">hello@insidebycass.com</a></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-base">
+        <p>&copy; 2026 INSIDE by Cassandra. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#booking">Book Now</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+// ═══ GOOGLE MAPS INITIALIZATION ═══
+function initMap() {
+    // Montreal coordinates for 105 rue Chabanel Ouest
+    const studioLocation = { lat: 45.535, lng: -73.649 };
+    
+    // Create a map centered at the studio
+    const map = new google.maps.Map(document.getElementById('googleMap'), {
+        zoom: 15,
+        center: studioLocation,
+        styles: [
+            {
+                "featureType": "all",
+                "elementType": "geometry",
+                "stylers": [{"color": "#f7f2ed"}]
+            },
+            {
+                "featureType": "all",
+                "elementType": "labels.text.fill",
+                "stylers": [{"color": "#401216"}]
+            },
+            {
+                "featureType": "all",
+                "elementType": "labels.text.stroke",
+                "stylers": [{"color": "#f7f2ed"}]
+            },
+            {
+                "featureType": "administrative",
+                "elementType": "geometry.stroke",
+                "stylers": [{"color": "#c9b8a8"}]
+            },
+            {
+                "featureType": "administrative.land_parcel",
+                "elementType": "geometry.stroke",
+                "stylers": [{"color": "#c9b8a8"}]
+            },
+            {
+                "featureType": "landscape",
+                "elementType": "geometry",
+                "stylers": [{"color": "#f7f2ed"}]
+            },
+            {
+                "featureType": "poi",
+                "elementType": "geometry",
+                "stylers": [{"color": "#f0e8df"}]
+            },
+            {
+                "featureType": "poi",
+                "elementType": "labels.text.fill",
+                "stylers": [{"color": "#8b5a6b"}]
+            },
+            {
+                "featureType": "road",
+                "elementType": "geometry",
+                "stylers": [{"color": "#ffffff"}]
+            },
+            {
+                "featureType": "road",
+                "elementType": "labels.text.fill",
+                "stylers": [{"color": "#401216"}]
+            },
+            {
+                "featureType": "road.highway",
+                "elementType": "geometry",
+                "stylers": [{"color": "#e8ddd1"}]
+            },
+            {
+                "featureType": "road.highway",
+                "elementType": "geometry.stroke",
+                "stylers": [{"color": "#c9b8a8"}]
+            },
+            {
+                "featureType": "transit",
+                "elementType": "geometry",
+                "stylers": [{"color": "#f0e8df"}]
+            },
+            {
+                "featureType": "water",
+                "elementType": "geometry",
+                "stylers": [{"color": "#c9b8a8"}]
+            },
+            {
+                "featureType": "water",
+                "elementType": "labels.text.fill",
+                "stylers": [{"color": "#8b5a6b"}]
+            }
+        ]
+    });
+    
+    // Add a custom marker
+    const marker = new google.maps.Marker({
+        position: studioLocation,
+        map: map,
+        title: 'INSIDE by Cass Makeup Studio',
+        icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 10,
+            fillColor: '#401216',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2
+        }
+    });
+    
+    // Add info window
+    const infoWindow = new google.maps.InfoWindow({
+        content: `
+            <div style="padding: 1rem; max-width: 200px;">
+                <h3 style="margin: 0 0 0.5rem 0; color: #401216; font-family: 'Cormorant', serif;">INSIDE by Cass</h3>
+                <p style="margin: 0; color: #2A2522;">105 rue Chabanel Ouest<br>Montreal, QC H2N 1E2</p>
+            </div>
+        `
+    });
+    
+    marker.addListener('click', () => {
+        infoWindow.open(map, marker);
+    });
+    
+    // Update directions link
+    document.getElementById('directionsLink').href = 
+        `https://www.google.com/maps/dir/?api=1&destination=${studioLocation.lat},${studioLocation.lng}`;
+}
+
+// ═══ LANDING PAGE PARTICLES ═══
+function initLandingParticles() {
+    const container = document.getElementById('landingParticles');
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    for (let i = 0; i < 60; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        const angle = (Math.PI * 2 * i) / 60;
+        const distance = 200 + Math.random() * 300;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        particle.style.left = centerX + 'px';
+        particle.style.top = centerY + 'px';
+        particle.style.setProperty('--tx', tx + 'px');
+        particle.style.setProperty('--ty', ty + 'px');
+        particle.style.animationDelay = (i * 0.02) + 's';
+        
+        container.appendChild(particle);
+    }
+}
+
+// ═══ BOOKING SYSTEM ═══
+
+// Services data
+const wsServices = [
+    { id: 1, name: 'Soft Glam', duration: 60, price: 85 },
+    { id: 2, name: 'Full Glam', duration: 90, price: 120 },
+    { id: 3, name: 'Bridal', duration: 120, price: 200 },
+    { id: 4, name: 'Makeup Lesson', duration: 90, price: 150 }
+];
+
+// Booking state
+let currentStep = 1;
+let selectedSvc = null;
+let selectedDate = null;
+let selectedTime = null;
+
+// Calendar state
+let calYear = 2026, calMonth = 1; // February 2026
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// Time slots
+const TIME_SLOTS = (function() {
+    const s = [];
+    for (let h = 9; h <= 18; h++) {
+        for (let m = 0; m < 60; m += 30) {
+            if (h === 18 && m > 30) break;
+            s.push({
+                label: `${h > 12 ? h - 12 : h === 0 ? 12 : h}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`,
+                value: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+            });
+        }
+    }
+    return s;
+})();
+
+// Helper: format duration
+function fmtDur(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? (m > 0 ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
+}
+
+// Helper: format time display
+function fmtTimeDisplay(v) {
+    const [h, m] = v.split(':').map(Number);
+    return `${h > 12 ? h - 12 : h === 0 ? 12 : h}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+// Initialize service picker selection
+function initServicePicker() {
+    const serviceCards = document.querySelectorAll('.svc-pick-card');
+    serviceCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Remove selected from all cards
+            serviceCards.forEach(c => c.classList.remove('selected'));
+            // Add selected to clicked card
+            this.classList.add('selected');
+            selectedSvc = parseInt(this.dataset.service);
+        });
+    });
+    
+    // Handle "Book This Service" buttons
+    document.querySelectorAll('.service-book-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const serviceId = parseInt(this.dataset.service);
+            selectedSvc = serviceId;
+            
+            // Scroll to booking
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+            
+            // Update UI after a short delay
+            setTimeout(() => {
+                const serviceCards = document.querySelectorAll('.svc-pick-card');
+                serviceCards.forEach(card => {
+                    card.classList.remove('selected');
+                    if (parseInt(card.dataset.service) === serviceId) {
+                        card.classList.add('selected');
+                    }
+                });
+                goStep(1);
+            }, 600);
+        });
+    });
+}
+
+// Change month
+function changeMonth(dir) {
+    calMonth += dir;
+    if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+    }
+    if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+    }
+    renderCalendar();
+}
+
+// Render calendar
+function renderCalendar() {
+    const monthEl = document.getElementById('calMonth');
+    const gridEl = document.getElementById('calGrid');
+    
+    if (!monthEl || !gridEl) return;
+    
+    monthEl.textContent = `${MONTHS[calMonth]} ${calYear}`;
+    
+    const first = new Date(calYear, calMonth, 1).getDay();
+    const days = new Date(calYear, calMonth + 1, 0).getDate();
+    const today = new Date();
+    
+    let html = DAYS.map(d => `<div class="cal-dow">${d}</div>`).join('');
+    
+    // Empty cells before first day
+    for (let i = 0; i < first; i++) {
+        html += '<div class="cal-day cal-empty"></div>';
+    }
+    
+    // Days
+    for (let d = 1; d <= days; d++) {
+        const dt = new Date(calYear, calMonth, d);
+        const isPast = dt < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isToday = dt.toDateString() === today.toDateString();
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        
+        let cls = 'cal-day';
+        if (isPast) cls += ' cal-past';
+        if (isToday && !isPast) cls += ' cal-today';
+        if (selectedDate === dateStr) cls += ' cal-selected';
+        
+        if (isPast) {
+            html += `<div class="${cls}">${d}</div>`;
+        } else {
+            html += `<div class="${cls}" data-date="${dateStr}">${d}</div>`;
+        }
+    }
+    
+    gridEl.innerHTML = html;
+    
+    // Add click listeners
+    document.querySelectorAll('.cal-day:not(.cal-empty):not(.cal-past)').forEach(day => {
+        day.addEventListener('click', function() {
+            pickDate(this.dataset.date);
+        });
+    });
+}
+
+// Pick date
+function pickDate(ds) {
+    selectedDate = ds;
+    selectedTime = null;
+    renderCalendar();
+    renderTimeSlots();
+    
+    const btn = document.getElementById('btn-next2');
+    if (btn) btn.disabled = !(selectedDate && selectedTime);
+}
+
+// Render time slots
+function renderTimeSlots() {
+    const grid = document.getElementById('slotsGrid');
+    if (!grid) return;
+    
+    grid.innerHTML = TIME_SLOTS.map(s => `
+        <button class="slot-btn ${selectedTime === s.value ? 'selected' : ''}" data-time="${s.value}">
+            ${s.label}
+        </button>
+    `).join('');
+    
+    // Add click listeners
+    document.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            pickTime(this.dataset.time);
+        });
+    });
+}
+
+// Pick time
+function pickTime(v) {
+    selectedTime = v;
+    renderTimeSlots();
+    
+    const btn = document.getElementById('btn-next2');
+    if (btn) btn.disabled = !(selectedDate && selectedTime);
+}
+
+// Go to step
+function goStep(n) {
+    // Validation for step 2
+    if (n === 3 && !(selectedDate && selectedTime)) {
+        alert('Please select a date and time');
+        return;
+    }
+    
+    // Validation for step 4
+    if (n === 4) {
+        const fname = document.getElementById('ws-fname');
+        const lname = document.getElementById('ws-lname');
+        const email = document.getElementById('ws-email');
+        const phone = document.getElementById('ws-phone');
+        
+        if (!fname || !lname || !email || !phone) return;
+        
+        if (!fname.value.trim() || !lname.value.trim() || !email.value.trim() || !phone.value.trim()) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        buildSummary();
+    }
+    
+    currentStep = n;
+    
+    // Update panels
+    document.querySelectorAll('.step-panel').forEach((p, i) => {
+        p.classList.toggle('active', i + 1 === n);
+    });
+    
+    // Update progress steps
+    for (let i = 1; i <= 4; i++) {
+        const ps = document.getElementById('ps-' + i);
+        if (ps) {
+            ps.classList.remove('active', 'done');
+            if (i < n) ps.classList.add('done');
+            else if (i === n) ps.classList.add('active');
+        }
+    }
+    
+    // Update progress line
+    const fill = document.getElementById('progressFill');
+    if (fill) fill.style.width = ((n - 1) / 3 * 100) + '%';
+    
+    // Initialize calendar on step 2
+    if (n === 2) {
+        renderCalendar();
+        renderTimeSlots();
+    }
+}
+
+// Build summary
+function buildSummary() {
+    const svc = wsServices[selectedSvc];
+    const fname = document.getElementById('ws-fname');
+    const lname = document.getElementById('ws-lname');
+    const email = document.getElementById('ws-email');
+    const phone = document.getElementById('ws-phone');
+    
+    if (!svc || !fname || !lname || !email || !phone) return;
+    
+    // Update payment amounts
+    const depositAmount = Math.round(svc.price * 0.5);
+    const depositEl = document.getElementById('depositAmount');
+    const fullEl = document.getElementById('fullAmount');
+    if (depositEl) depositEl.textContent = depositAmount;
+    if (fullEl) fullEl.textContent = svc.price;
+    
+    const summaryBox = document.getElementById('summaryBox');
+    if (!summaryBox) return;
+    
+    summaryBox.innerHTML = `
+        <div class="summary-row"><span class="sr-label">Service</span><span class="sr-val">${svc.name}</span></div>
+        <div class="summary-row"><span class="sr-label">Duration</span><span class="sr-val">${fmtDur(svc.duration)}</span></div>
+        <div class="summary-row"><span class="sr-label">Date</span><span class="sr-val">${selectedDate}</span></div>
+        <div class="summary-row"><span class="sr-label">Time</span><span class="sr-val">${fmtTimeDisplay(selectedTime)}</span></div>
+        <div class="summary-row"><span class="sr-label">Name</span><span class="sr-val">${fname.value} ${lname.value}</span></div>
+        <div class="summary-row"><span class="sr-label">Email</span><span class="sr-val">${email.value}</span></div>
+        <div class="summary-row"><span class="sr-label">Phone</span><span class="sr-val">${phone.value}</span></div>
+        <div class="summary-total"><span>Total</span><strong>$${svc.price}</strong></div>
+    `;
+}
+
+// Submit booking
+async function submitBooking() {
+    const btn = document.getElementById('btn-confirm');
+    if (!btn) return;
+    
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+    
+    const svc = wsServices[selectedSvc];
+    const fname = document.getElementById('ws-fname');
+    const lname = document.getElementById('ws-lname');
+    const email = document.getElementById('ws-email');
+    const phone = document.getElementById('ws-phone');
+    const notes = document.getElementById('ws-notes');
+    
+    if (!svc || !fname || !lname || !email || !phone) {
+        btn.disabled = false;
+        btn.textContent = 'Pay & Confirm';
+        return;
+    }
+    
+    try {
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Show confirmation
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('progressFill').style.width = '100%';
+        document.querySelectorAll('.progress-step').forEach(p => {
+            p.classList.remove('active');
+            p.classList.add('done');
+        });
+        
+        const confirmation = document.getElementById('bookingConfirmation');
+        if (confirmation) confirmation.style.display = 'block';
+        
+    } catch (e) {
+        console.error('Booking error:', e);
+        alert('Something went wrong. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Pay & Confirm';
+    }
+}
+
+// Reset booking
+function resetBooking() {
+    selectedSvc = null;
+    selectedDate = null;
+    selectedTime = null;
+    currentStep = 1;
+    
+    const fname = document.getElementById('ws-fname');
+    const lname = document.getElementById('ws-lname');
+    const email = document.getElementById('ws-email');
+    const phone = document.getElementById('ws-phone');
+    const notes = document.getElementById('ws-notes');
+    
+    if (fname) fname.value = '';
+    if (lname) lname.value = '';
+    if (email) email.value = '';
+    if (phone) phone.value = '';
+    if (notes) notes.value = '';
+    
+    const confirmation = document.getElementById('bookingConfirmation');
+    if (confirmation) confirmation.style.display = 'none';
+    
+    // Reset service selection
+    document.querySelectorAll('.svc-pick-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    goStep(1);
+}
+
+// ═══ MOBILE MENU TOGGLE ═══
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.getElementById('navLinks');
+
+if (hamburger && navLinks) {
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : 'auto';
+    });
+    
+    // Close menu when clicking a link
+    navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navLinks.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+    });
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+            hamburger.classList.remove('active');
+            navLinks.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+}
+
+// Mobile tap functionality for service cards
+if ('ontouchstart' in window) {
+    document.addEventListener('DOMContentLoaded', () => {
+        const serviceCards = document.querySelectorAll('.service-box');
+        serviceCards.forEach(card => {
+            card.addEventListener('touchstart', function(e) {
+                // Remove active from all cards
+                serviceCards.forEach(c => c.classList.remove('active'));
+                // Add active to this card
+                this.classList.add('active');
+            });
+        });
+    });
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Close mobile menu if open
+            if (navLinks.classList.contains('active')) {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+    });
+});
+
+// ═══ CONTACT FORM HANDLING ═══
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const submitBtn = form.querySelector('.submit-btn');
+    const originalText = submitBtn.textContent;
+    
+    // Get form data
+    const formData = {
+        name: document.getElementById('contactName').value,
+        email: document.getElementById('contactEmail').value,
+        phone: document.getElementById('contactPhone').value,
+        subject: document.getElementById('contactSubject').value,
+        message: document.getElementById('contactMessage').value
+    };
+    
+    // Simple validation
+    if (!formData.name || !formData.email || !formData.message) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+    
+    // Simulate form submission
+    setTimeout(() => {
+        // Here you would typically send the data to your server
+        console.log('Contact form submitted:', formData);
+        
+        // Show success message
+        alert('Thank you for your message! We will get back to you within 24 hours.');
+        
+        // Reset form
+        form.reset();
+        
+        // Reset button
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+    }, 1500);
+});
+
+// ═══ JOURNAL FUNCTIONALITY ═══
+// ... (journal functionality remains the same as before)
+// ═══ SIMPLIFIED 3D PORTFOLIO GALLERY ═══
+function initPortfolio3D() {
+    // Simple placeholder - you can add Three.js later
+    updateLookInfo();
+}
+
+const portfolioLooks = [
+    {
+        title: "Soft Glam Transformation",
+        desc: "Natural enhancement with luminous skin and subtle definition",
+        tags: ["Soft Glam", "Event Makeup"]
+    },
+    {
+        title: "Full Glam Evening Look",
+        desc: "Bold, dramatic makeup perfect for special occasions",
+        tags: ["Full Glam", "Evening"]
+    },
+    {
+        title: "Bridal Beauty",
+        desc: "Flawless, long-lasting bridal makeup that photographs beautifully",
+        tags: ["Bridal", "Photography"]
+    },
+    {
+        title: "Editorial Glam",
+        desc: "High-fashion editorial makeup with bold features",
+        tags: ["Editorial", "Photoshoot"]
+    },
+    {
+        title: "Natural Radiance",
+        desc: "Barely-there makeup that enhances your natural beauty",
+        tags: ["Natural", "Everyday"]
+    },
+    {
+        title: "Glamorous Night Out",
+        desc: "Statement makeup for nights when you want to shine",
+        tags: ["Full Glam", "Night Out"]
+    }
+];
+
+let currentLookIndex = 0;
+
+function updateLookInfo() {
+    const look = portfolioLooks[currentLookIndex];
+    document.getElementById('lookTitle').textContent = look.title;
+    document.getElementById('lookDesc').textContent = look.desc;
+    document.getElementById('lookTags').innerHTML = look.tags.map(tag => 
+        `<span class="tag">${tag}</span>`
+    ).join('');
+    document.getElementById('currentSlide').textContent = currentLookIndex + 1;
+    document.getElementById('totalSlides').textContent = portfolioLooks.length;
+}
+
+// Slide controls
+document.getElementById('prevBtn').addEventListener('click', function() {
+    currentLookIndex = (currentLookIndex - 1 + portfolioLooks.length) % portfolioLooks.length;
+    updateLookInfo();
+});
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+    currentLookIndex = (currentLookIndex + 1) % portfolioLooks.length;
+    updateLookInfo();
+});
+
+// ═══ INITIALIZE EVERYTHING ═══
+window.addEventListener('DOMContentLoaded', () => {
+    console.log("Initializing page...");
+    
+    // Initialize landing page particles
+    try {
+        initLandingParticles();
+    } catch(e) {
+        console.log("Particles error:", e);
+    }
+    
+    // Initialize booking system
+    try {
+        initServicePicker();
+        renderCalendar();
+        renderTimeSlots();
+        console.log("Booking system initialized");
+    } catch(e) {
+        console.log("Booking system error:", e);
+    }
+    
+    // Initialize portfolio
+    try {
+        initPortfolio3D();
+        console.log("Portfolio initialized");
+    } catch(e) {
+        console.log("Portfolio error:", e);
+    }
+    
+    // Set initial booking step
+    goStep(1);
+    
+    console.log("Page initialization complete!");
+});
+
+// Note: Google Maps will initialize automatically when the API loads
+// Make sure to replace YOUR_GOOGLE_MAPS_API_KEY with your actual API key
+</script>
+
+</body>
+</html>
